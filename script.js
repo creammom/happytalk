@@ -1,0 +1,526 @@
+
+const STORAGE_KEY = "myDataSearch";
+
+// HTML 요소 연결
+const searchInput = document.querySelector("#searchInput");
+const titleInput = document.querySelector("#titleInput");
+const contentInput = document.querySelector("#contentInput");
+
+const saveButton = document.querySelector("#saveButton");
+const cancelButton = document.querySelector("#cancelButton");
+
+const dataList = document.querySelector("#dataList");
+const titleList = document.querySelector("#titleList");
+
+// 전체 자료
+const sampleData = [
+  {
+    id: "test-1",
+    title: "CI보장",
+    content: `해당 보험은 건강 목적으로 가입하신 종합보험입니다.
+주요 보장으로는 각종 진단비, 수술비 등으로 준비해주셨는데요,
+다만 아쉽게도 해당 보험은 CI보장으로 준비하셨습니다.
+CI보장은
+1. 중대한 질병 시 최초 1회 지급된다는 점
+2. 약관상 중대한 요건에 해당하기가 어려워 보험금 지급이 매우 까다롭다는 점
+3. 뇌혈관, 허혈성 같은 범위가 넓은 진단으로 각각 준비가 필요하다는 점으로 인하여
+건강보장의 기능을 하기가 어렵습니다.
+해당 보험은 건강 목적에 맞지 않아 해지 추천 드립니다.`
+  },
+  {
+    id: "test-2",
+    title: "GI보험",
+    content: `GI보험은
+1. 사망보험금의 일부를 선지급하는 보험으로 진단 시 최초 1회 지급 후 소멸된다는 점
+2. 뇌혈관, 허혈성 같은 범위가 넓은 진단으로 각각 준비가 필요하다는 점으로 인하여
+건강보장의 기능을 하기가 어렵습니다.`
+  },
+  {
+    id: "test-3",
+    title: "갱신형 특약",
+    content: `갱신형 특약은
+1. 보장을 받기 위해 평생 보험료를 납입하셔야 한다는 점
+2. 추후 퇴직 시나 노년기에 인상된 보험료로 인해 유지가 어렵다는 점으로
+비갱신형으로 우선 준비하시는 것을 추천 드립니다.`
+  },
+  {
+    id: "material-4",
+    title: "갱신형 + 실손 있을경우",
+    content: `실손 특약을 제외한 갱신형 특약 조정 후`
+  },
+  {
+    id: "material-5",
+    title: "실손",
+    content: `실손은 고객님께서 지출하신 병원비에서 본인부담분을 제외하고 돌려받는 가장 넓은 범위를 보장하는 보장입니다.
+전 보험사 갱신형인 점 인지해주시고 꼭 유지 부탁드립니다.`
+  },
+  {
+    id: "material-6",
+    title: "실손 없을 때",
+    content: `고객님 현재 실손이 없으신 걸로 보여지시는데 실손이 없으신 게 맞으실까요?
+고객님께서 지출하신 병원비에서 본인부담금을 제외하고 돌려받는,
+가장 넓은 범위를 보장하는 중요한 보험입니다.
+반드시 우선적으로 준비하셔야 합니다.`
+  },
+  {
+    id: "material-7",
+    title: "실손(상해의료비)",
+    content: `상해의료비는 현재는 가입 불가한 특약으로 실제로 지출하지 않은 병원비의 50%를 돌려받을 수 있는 보장입니다.
+잘 가입하셨습니다.`
+  },
+  {
+    id: "material-8",
+    title: "실손 중복 (한도 확인)",
+    content: `중복가입되어 있는 것을 알고 계신지 한 번 언급해주기
+중복가입 여부와 보장 한도를 확인하기`
+  },
+  {
+    id: "material-9",
+    title: "80세 만기 / 90세 만기",
+    content: `다만, 80세 만기로 보장기간이 짧아 100세 만기로 준비하시는 것을 추천해 드립니다.
+다만 90세 만기로 다소 짧은 기간의 보장인 점이 조금 아쉽습니다.`
+  },
+  {
+    id: "material-10",
+    title: "유병자보험",
+    content: `고객님 아쉽게도 유병자 보험으로 준비해 주셨기 때문에
+고객님께서 가입 당시 표준체로 가입이 가능하셨을 수도 있고,
+지금 현재는 할인된 유형의 유병자 보험으로도 가입하실 수 있기에
+해당 보험은 해지를 가정하고 새롭게 비교 견적 받아 보세요.
+(단, 암주요치료비 비례형의 경우 현재 가입 불가능한 상품인 점 참고해주세요.)`
+  },
+  {
+    id: "material-11",
+    title: "건강고지 할인형",
+    content: `단, 고객님께서 건강하시다면 더 저렴한 보험료로 가입 가능하신지 보장분석 받아보시겠어요?`
+  },
+  {
+    id: "material-12",
+    title: "운전자보험",
+    content: `운전자 보험은 자동차보험에서 보장하지 않는 형사적, 행정적 책임을 보장합니다.
+주요 보장으로는 자동차사고처리지원금, 변호사선임비용, 벌금이 있습니다.
+고객님께서도 이 세 가지 특약 잘 준비해주셨는데요,
+아쉽게도 고객님께서 가지고 계신 운전자 보험의 경우 최신 도로교통법의 적용이 불가합니다.
+1. 교통사고 처리지원금 한도 낮음⬇️
+2. 변호사선임비용을 경찰조사단계 이용 ❌
+3. 비탑승 중 사고 보장 ❌
+4. 민식이법 적용 ❌
+하여 해지 후 새로 가입하시는 걸 추천해 드립니다.
+단, 상해 관련 담보는 종합보험으로 구성하심이 장기적 유지에 더 유리합니다.`
+  },
+  {
+    id: "material-13",
+    title: "치아",
+    content: `해당 보험은 고가의 치아치료를 보장받기 위해 준비하신 치아보험인데요,
+주요 보장으로는 보존 / 보철 치료 각 20만 원으로,
+보존치료란 최대한 치아를 살려가는 치료를 말하며, 대표적으로는 크라운이 있습니다.
+보철치료란 영구치를 제거하여 치료하는 것을 말하며, 대표적으로는 임플란트가 있습니다.
+현재 고객님의 보험은 이미 감액기간(보존 1년 / 보철 2년)이 지났기 때문에
+주요 보장 대비 보험료가 과다하여 치과 치료받으실 것 모두 받으신 이후
+더 이상 필요 없다 판단되시면 해당 보험은 해지 추천드립니다.`
+  },
+  {
+    id: "material-14",
+    title: "납입완료 보험",
+    content: `이미 납입을 완료하셨네요.
+너무 축하드리구요!
+추가 보험료 납입 없이도 보장받길 원하신다면 유지 추천드립니다.
+단, 환급금은 추가 보험료의 재원으로 사용 가능하신 점 꼭 참고해주세요!`
+  },
+  {
+    id: "material-15",
+    title: "알종신",
+    content: `위 보험은 사망 목적으로 가입한 종신보험으로
+사망을 목적으로 준비하신 게 맞으시다면 유지 추천 드립니다.`
+  }
+];
+
+// 빈 줄 제거 및 줄바꿈 유지
+function cleanContent(text) {
+  return String(text)
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
+    .join("\n");
+}
+
+// 저장된 자료 불러오기
+let data = [];
+
+try {
+  const savedData = localStorage.getItem(STORAGE_KEY);
+
+  if (savedData) {
+    data = JSON.parse(savedData);
+
+    if (!Array.isArray(data)) {
+      data = [...sampleData];
+    }
+  } else {
+    data = [...sampleData];
+  }
+
+  // 새 자료 추가 및 기존 자료 업데이트
+  sampleData.forEach(newItem => {
+    const existingItem = data.find(
+      item => item.title === newItem.title
+    );
+
+    if (existingItem) {
+      existingItem.content = newItem.content;
+    } else {
+      data.push(newItem);
+    }
+  });
+
+  // 기존 자료의 빈 줄도 제거
+  data = data.map(item => ({
+    ...item,
+    content: cleanContent(item.content || "")
+  }));
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+} catch (error) {
+  data = [...sampleData];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// 현재 수정 중인 자료 ID
+let editingId = null;
+
+// 현재 선택한 자료 ID
+let selectedId = null;
+
+// 자료 저장
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// HTML 특수문자 처리
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+// 정규식 특수문자 처리
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// 검색어 강조
+function highlightText(text, keyword) {
+  const safeText = escapeHTML(text);
+
+  if (!keyword) return safeText;
+
+  const regex = new RegExp(
+    `(${escapeRegExp(keyword)})`,
+    "gi"
+  );
+
+  return safeText.replace(regex, "<mark>$1</mark>");
+}
+
+// 클립보드 복사
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const textarea = document.createElement("textarea");
+
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      const success = document.execCommand("copy");
+
+      textarea.remove();
+
+      if (!success) {
+        throw new Error("복사 실패");
+      }
+    }
+
+    return true;
+
+  } catch (error) {
+    alert("복사에 실패했습니다. 다시 시도해 주세요.");
+    return false;
+  }
+}
+
+// 입력창 초기화
+function resetForm() {
+  titleInput.value = "";
+  contentInput.value = "";
+  editingId = null;
+  saveButton.textContent = "자료 등록";
+}
+
+// 자료 등록 및 수정
+saveButton.addEventListener("click", () => {
+  const title = titleInput.value.trim();
+  const content = cleanContent(contentInput.value);
+
+  if (!title || !content) {
+    alert("제목과 내용을 입력해 주세요.");
+    return;
+  }
+
+  if (editingId !== null) {
+    const index = data.findIndex(
+      item => item.id === editingId
+    );
+
+    if (index !== -1) {
+      data[index] = {
+        id: editingId,
+        title,
+        content
+      };
+    }
+
+    selectedId = editingId;
+
+  } else {
+    const newItem = {
+      id: String(Date.now()) + Math.random(),
+      title,
+      content
+    };
+
+    data.push(newItem);
+    selectedId = newItem.id;
+  }
+
+  saveData();
+  resetForm();
+
+  searchInput.value = "";
+
+  renderData();
+});
+
+// 취소 버튼
+cancelButton.addEventListener("click", () => {
+  resetForm();
+});
+
+// 검색 점수 계산
+function getScore(item, keyword) {
+  const search = keyword.toLowerCase();
+  const title = item.title.toLowerCase();
+  const content = item.content.toLowerCase();
+
+  let score = 0;
+
+  if (title.includes(search)) score += 100;
+  if (content.includes(search)) score += 10;
+
+  return score;
+}
+
+// 복사 버튼 HTML
+function createCopyButton(id) {
+  return `
+    <button
+      class="copy-button"
+      data-action="copy"
+      data-id="${escapeHTML(id)}"
+      type="button"
+    >
+      복사
+    </button>
+  `;
+}
+
+// 왼쪽 검색 결과 출력
+function renderResults() {
+  const keyword = searchInput.value.trim();
+
+  if (!keyword) {
+    if (!selectedId) {
+      dataList.innerHTML = "";
+      return;
+    }
+
+    const selectedItem = data.find(
+      item => item.id === selectedId
+    );
+
+    if (!selectedItem) {
+      dataList.innerHTML = "";
+      return;
+    }
+
+    dataList.innerHTML = `
+      <div class="data-item">
+        ${createCopyButton(selectedItem.id)}
+        <h3>${escapeHTML(selectedItem.title)}</h3>
+        <div class="data-content">${escapeHTML(selectedItem.content)}</div>
+        <div class="item-buttons">
+          <button data-action="edit" data-id="${escapeHTML(selectedItem.id)}">수정</button>
+          <button data-action="delete" data-id="${escapeHTML(selectedItem.id)}">삭제</button>
+        </div>
+      </div>
+    `;
+
+    return;
+  }
+
+  let results = data.map((item, index) => ({
+    ...item,
+    originalIndex: index,
+    score: getScore(item, keyword)
+  }));
+
+  results = results.filter(item => item.score > 0);
+
+  results.sort((a, b) =>
+    b.score - a.score ||
+    a.originalIndex - b.originalIndex
+  );
+
+  if (results.length === 0) {
+    dataList.innerHTML = `
+      <p style="text-align:center; color:#999; margin:0; padding:0;">
+        검색 결과가 없습니다.
+      </p>
+    `;
+    return;
+  }
+
+  dataList.innerHTML = results.map(item => `
+    <div class="data-item">
+      ${createCopyButton(item.id)}
+      <h3>${highlightText(item.title, keyword)}</h3>
+      <div class="data-content">${highlightText(item.content, keyword)}</div>
+      <div class="item-buttons">
+        <button data-action="edit" data-id="${escapeHTML(item.id)}">수정</button>
+        <button data-action="delete" data-id="${escapeHTML(item.id)}">삭제</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// 오른쪽 전체 자료 제목 출력
+function renderTitles() {
+  if (data.length === 0) {
+    titleList.innerHTML = `
+      <p style="color:#999; font-size:13px;">
+        등록된 자료가 없습니다.
+      </p>
+    `;
+    return;
+  }
+
+  titleList.innerHTML = data.map(item => `
+    <button
+      class="title-item ${selectedId === item.id ? "active" : ""}"
+      data-id="${escapeHTML(item.id)}"
+    >
+      ${escapeHTML(item.title)}
+    </button>
+  `).join("");
+}
+
+// 오른쪽 제목 클릭
+titleList.addEventListener("click", event => {
+  const button = event.target.closest(".title-item");
+  if (!button) return;
+
+  const id = button.dataset.id;
+
+  const item = data.find(item => item.id === id);
+  if (!item) return;
+
+  selectedId = id;
+  searchInput.value = "";
+
+  renderData();
+});
+
+// 검색창 입력
+searchInput.addEventListener("input", () => {
+  selectedId = null;
+  renderData();
+});
+
+// 수정, 삭제 및 복사
+dataList.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  const item = data.find(item => item.id === id);
+  if (!item) return;
+
+  // 복사
+  if (action === "copy") {
+    const success = await copyText(item.content);
+
+    if (success) {
+      button.textContent = "복사 완료";
+      button.classList.add("copied");
+
+      setTimeout(() => {
+        if (button.isConnected) {
+          button.textContent = "복사";
+          button.classList.remove("copied");
+        }
+      }, 1500);
+    }
+
+    return;
+  }
+
+  // 수정
+  if (action === "edit") {
+    editingId = id;
+
+    titleInput.value = item.title;
+    contentInput.value = item.content;
+
+    saveButton.textContent = "수정 완료";
+
+    document.querySelector(".register-section")
+      .scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+  }
+
+  // 삭제
+  if (action === "delete") {
+    if (!confirm("이 자료를 삭제하시겠습니까?")) return;
+
+    data = data.filter(item => item.id !== id);
+
+    if (editingId === id) resetForm();
+    if (selectedId === id) selectedId = null;
+
+    saveData();
+    renderData();
+  }
+});
+
+// 전체 화면 갱신
+function renderData() {
+  renderResults();
+  renderTitles();
+}
+
+// 처음 화면 출력
+renderData();
