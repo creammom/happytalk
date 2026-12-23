@@ -137,6 +137,12 @@ CI보장은
     title: "30년납",
     content: `해당 보험은 30년납으로, 총 보험료를 더 많이 납부하셔야 한다는 점 참고 부탁 드리며
 20년납으로 보완하시는 것을 추천 드립니다.`
+  },
+  {
+    id: "material-17",
+    title: "심장 코드 / 뇌혈관 코드",
+    content: `확대심장 I47~50 / 허혈성 I20~25 / 급성심근경색 I21, 22, 23 / 협심증 I20
+뇌혈관 I60~69 / 뇌졸중 I60~63,65~66 / 뇌출혈 I60~62 / 뇌경색 I63`
   }
 ];
 
@@ -449,6 +455,17 @@ titleList.addEventListener("click", event => {
   const item = data.find(item => item.id === id);
   if (!item) return;
 
+  // 이미 선택된 자료를 다시 클릭하면 선택 해제
+  if (selectedId === id) {
+    selectedId = null;
+    searchInput.value = "";
+    dataList.innerHTML = "";
+
+    renderTitles();
+    return;
+  }
+
+  // 새로운 자료 선택
   selectedId = id;
   searchInput.value = "";
 
