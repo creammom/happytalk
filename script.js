@@ -12,6 +12,11 @@ const cancelButton = document.querySelector("#cancelButton");
 const dataList = document.querySelector("#dataList");
 const titleList = document.querySelector("#titleList");
 
+// 반응형 화면 확인
+function isMobileView() {
+  return window.matchMedia("(max-width: 700px)").matches;
+}
+
 // 전체 자료
 const sampleData = [
   {
@@ -62,6 +67,7 @@ const sampleData = [
     content: `해당 보험은 건강 목적으로 가입하신 종합보험입니다.
 주요 보장으로는 각종 진단비, 수술비 등으로 준비해주셨는데요,
 다만 아쉽게도 해당 보험은 CI보장으로 준비하셨습니다.
+
 CI보장은
 1. 중대한 질병 시 최초 1회 지급된다는 점
 2. 약관상 중대한 요건에 해당하기가 어려워 보험금 지급이 매우 까다롭다는 점
@@ -182,21 +188,13 @@ CI보장은
   }
 ];
 
-// 빈 줄 제거 및 줄바꿈 유지
-function cleanContent(text, preserveBlankLines = false) {
-  const lines = String(text).split(/\r?\n/);
-
-  if (preserveBlankLines) {
-    return lines
-      .map(line => line.trim())
-      .join("\n")
-      .trim();
-  }
-
-  return lines
+// 빈 줄과 줄바꿈 모두 유지
+function cleanContent(text) {
+  return String(text)
+    .split(/\r?\n/)
     .map(line => line.trim())
-    .filter(line => line.length > 0)
-    .join("\n");
+    .join("\n")
+    .trim();
 }
 
 // 최종정리 자료인지 확인
@@ -238,13 +236,10 @@ try {
     }
   });
 
-  // 기존 자료의 빈 줄 정리
+  // 기존 자료의 빈 줄과 줄바꿈 유지
   data = data.map(item => ({
     ...item,
-    content: cleanContent(
-      item.content || "",
-      isFinalSummary(item)
-    )
+    content: cleanContent(item.content || "")
   }));
 
   // 최종정리와 실손만 기존 순서대로 맨 위에 배치
@@ -272,10 +267,7 @@ try {
 } catch (error) {
   data = sampleData.map(item => ({
     ...item,
-    content: cleanContent(
-      item.content,
-      isFinalSummary(item)
-    )
+    content: cleanContent(item.content)
   }));
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -354,6 +346,23 @@ async function copyText(text) {
   }
 }
 
+// 복사 완료 표시
+async function handleCopy(button, item) {
+  const success = await copyText(item.content);
+
+  if (success) {
+    button.textContent = "복사 완료";
+    button.classList.add("copied");
+
+    setTimeout(() => {
+      if (button.isConnected) {
+        button.textContent = "복사";
+        button.classList.remove("copied");
+      }
+    }, 1500);
+  }
+}
+
 // 입력창 초기화
 function resetForm() {
   titleInput.value = "";
@@ -366,10 +375,7 @@ function resetForm() {
 saveButton.addEventListener("click", () => {
   const title = titleInput.value.trim();
 
-  const content = cleanContent(
-    contentInput.value,
-    editingId === "final-summary"
-  );
+  const content = cleanContent(contentInput.value);
 
   if (!title || !content) {
     alert("제목과 내용을 입력해 주세요.");
@@ -453,6 +459,12 @@ function renderResults() {
       return;
     }
 
+    // 반응형에서는 제목 목록 안에 내용 표시
+    if (isMobileView()) {
+      dataList.innerHTML = "";
+      return;
+    }
+
     const selectedItem = data.find(
       item => item.id === selectedId
     );
@@ -483,7 +495,6 @@ function renderResults() {
       originalIndex: index,
       score: getScore(item, keyword)
     }))
-    // 최종정리 자료는 검색 결과에서 제외
     .filter(item => !isFinalSummary(item))
     .filter(item => item.score > 0);
 
@@ -525,18 +536,50 @@ function renderTitles() {
     return;
   }
 
-  titleList.innerHTML = data.map(item => `
-    <button
-      class="title-item ${selectedId === item.id ? "active" : ""}"
-      data-id="${escapeHTML(item.id)}"
-    >
-      ${escapeHTML(item.title)}
-    </button>
-  `).join("");
+  titleList.innerHTML = data.map(item => {
+    const isSelected = selectedId === item.id;
+
+    return `
+      <button
+        class="title-item ${isSelected ? "active" : ""}"
+        data-id="${escapeHTML(item.id)}"
+        type="button"
+      >
+        ${escapeHTML(item.title)}
+      </button>
+
+      ${
+        isSelected && isMobileView()
+          ? `
+            <div class="mobile-title-detail">
+              ${createCopyButton(item.id)}
+              <div class="data-content">${escapeHTML(item.content)}</div>
+            </div>
+          `
+          : ""
+      }
+    `;
+  }).join("");
 }
 
 // 오른쪽 제목 클릭
 titleList.addEventListener("click", event => {
+  const copyButton = event.target.closest(
+    'button[data-action="copy"]'
+  );
+
+  // 반응형 제목 목록 안의 복사 버튼
+  if (copyButton) {
+    const id = copyButton.dataset.id;
+    const item = data.find(item => item.id === id);
+
+    if (item) {
+      handleCopy(copyButton, item);
+    }
+
+    return;
+  }
+
   const button = event.target.closest(".title-item");
   if (!button) return;
 
@@ -549,9 +592,11 @@ titleList.addEventListener("click", event => {
   if (selectedId === id) {
     selectedId = null;
     searchInput.value = "";
+
     dataList.innerHTML = "";
 
     renderTitles();
+    renderResults();
     return;
   }
 
@@ -581,20 +626,7 @@ dataList.addEventListener("click", async event => {
 
   // 복사
   if (action === "copy") {
-    const success = await copyText(item.content);
-
-    if (success) {
-      button.textContent = "복사 완료";
-      button.classList.add("copied");
-
-      setTimeout(() => {
-        if (button.isConnected) {
-          button.textContent = "복사";
-          button.classList.remove("copied");
-        }
-      }, 1500);
-    }
-
+    await handleCopy(button, item);
     return;
   }
 
@@ -627,6 +659,12 @@ dataList.addEventListener("click", async event => {
     renderData();
   }
 });
+
+// 화면 크기 변경 시 PC/반응형 표시 전환
+window.matchMedia("(max-width: 700px)")
+  .addEventListener("change", () => {
+    renderData();
+  });
 
 // 전체 화면 갱신
 function renderData() {
