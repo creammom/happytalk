@@ -247,7 +247,7 @@ try {
     )
   }));
 
-  // 최종정리와 실손을 항상 맨 위에 지정된 순서로 배치
+  // 최종정리와 실손만 기존 순서대로 맨 위에 배치
   const priorityTitles = [
     "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)",
     "실손"
@@ -477,13 +477,15 @@ function renderResults() {
     return;
   }
 
-  let results = data.map((item, index) => ({
-    ...item,
-    originalIndex: index,
-    score: getScore(item, keyword)
-  }));
-
-  results = results.filter(item => item.score > 0);
+  let results = data
+    .map((item, index) => ({
+      ...item,
+      originalIndex: index,
+      score: getScore(item, keyword)
+    }))
+    // 최종정리 자료는 검색 결과에서 제외
+    .filter(item => !isFinalSummary(item))
+    .filter(item => item.score > 0);
 
   results.sort((a, b) =>
     b.score - a.score ||
