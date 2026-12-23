@@ -17,38 +17,38 @@ const sampleData = [
   {
     id: "final-summary",
     title: "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)",
-    content: `☑️ 상담 내용 정리 ☑️
+    content: `**☑️ 상담 내용 정리 ☑️**
 
-🟦 [유지] 추천
+**🟦 [유지] 추천**
 
-- A 보험
+**- A 보험**
 
-🟩 [조정 후 유지] 추천 메모 남기기
+**🟩 [조정 후 유지] 추천 메모 남기기**
 
-- C 보험
+**- C 보험**
 
-🟥 [해지] 추천
+**🟥 [해지] 추천**
 
-- E 보험
+**- E 보험**
 
 
-☑️ 보완이 필요한 보장 ☑️
+**☑️ 보완이 필요한 보장 ☑️**
 
-🔽 실손보험(갱신형)
+**🔽 실손보험(갱신형)**
 
-🔽 종합보험 (청년보험)
+**🔽 종합보험 (청년보험)** 
 
-1. 진단비 (암 5천 + 뇌혈관질환 2천 + 허혈성 심장질환 2천 + 확대심장 1천)
+**1. 진단비 (암 5천 + 뇌혈관질환 2천 + 허혈성 심장질환 2천 + 확대심장 1천)**
 
-2. 수술비 (질병/상해 + 1~5종 + 뇌, 심장 수술비)
+**2. 수술비 (질병/상해 + 1~5종 + 뇌, 심장 수술비)**
 
-3. 3대 주요치료비 (암 / 2대(순환계) 주요치료비)
+**3. 3대 주요치료비 (암 / 2대(순환계) 주요치료비)**
 
-4. 일상생활 배상책임
+**4. 일상생활 배상책임**
 
-🔽 운전자, 치아, 간병보험
+**🔽 운전자, 치아, 간병보험** 
 
-※ 기존 보험의 해지(및 조정)는 보완 이후 진행하시길 권장해 드립니다.`
+**※ 기존 보험의 해지(및 조정)는 보완 이후 진행하시길 권장해 드립니다.**`
   },
   {
     id: "test-1",
@@ -177,18 +177,32 @@ CI보장은
   {
     id: "material-17",
     title: "심장 코드 / 뇌혈관 코드",
-    content: `확대심장 I47~50 | 허혈성 I20~25 | 급성심근경색 I21, 22, 23 | 협심증 I20
-뇌혈관 I60~69 | 뇌졸중 I60~63,65~66 | 뇌출혈 I60~62 | 뇌경색 I63`
+    content: `확대심장 I47~50 / 허혈성 I20~25 / 급성심근경색 I21, 22, 23 / 협심증 I20
+뇌혈관 I60~69 / 뇌졸중 I60~63,65~66 / 뇌출혈 I60~62 / 뇌경색 I63`
   }
 ];
 
 // 빈 줄 제거 및 줄바꿈 유지
-function cleanContent(text) {
-  return String(text)
-    .split(/\r?\n/)
+function cleanContent(text, preserveBlankLines = false) {
+  const lines = String(text).split(/\r?\n/);
+
+  if (preserveBlankLines) {
+    return lines
+      .map(line => line.trim())
+      .join("\n")
+      .trim();
+  }
+
+  return lines
     .map(line => line.trim())
     .filter(line => line.length > 0)
     .join("\n");
+}
+
+// 최종정리 자료인지 확인
+function isFinalSummary(item) {
+  return item.id === "final-summary" ||
+    item.title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)";
 }
 
 // 저장된 자료 불러오기
@@ -215,27 +229,29 @@ try {
 
     if (existingItem) {
       existingItem.content = newItem.content;
+
+      if (isFinalSummary(newItem)) {
+        existingItem.id = "final-summary";
+      }
     } else {
       data.push({ ...newItem });
     }
   });
 
-  // 기존 자료의 빈 줄도 제거
+  // 기존 자료의 빈 줄 정리
   data = data.map(item => ({
     ...item,
-    content: cleanContent(item.content || "")
+    content: cleanContent(
+      item.content || "",
+      isFinalSummary(item)
+    )
   }));
 
   // 최종정리 자료를 항상 맨 위로 이동
-  const finalItemIndex = data.findIndex(
-    item =>
-      item.id === "final-summary" ||
-      item.title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)"
-  );
+  const finalItemIndex = data.findIndex(isFinalSummary);
 
   if (finalItemIndex !== -1) {
     const finalItem = data.splice(finalItemIndex, 1)[0];
-
     finalItem.id = "final-summary";
     data.unshift(finalItem);
   }
@@ -243,7 +259,14 @@ try {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 
 } catch (error) {
-  data = [...sampleData];
+  data = sampleData.map(item => ({
+    ...item,
+    content: cleanContent(
+      item.content,
+      isFinalSummary(item)
+    )
+  }));
+
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
@@ -331,7 +354,11 @@ function resetForm() {
 // 자료 등록 및 수정
 saveButton.addEventListener("click", () => {
   const title = titleInput.value.trim();
-  const content = cleanContent(contentInput.value);
+
+  const content = cleanContent(
+    contentInput.value,
+    editingId === "final-summary"
+  );
 
   if (!title || !content) {
     alert("제목과 내용을 입력해 주세요.");
