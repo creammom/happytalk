@@ -51,6 +51,12 @@ const sampleData = [
 ※ 기존 보험의 해지(및 조정)는 보완 이후 진행하시길 권장해 드립니다.`
   },
   {
+    id: "material-5",
+    title: "실손",
+    content: `실손은 고객님께서 지출하신 병원비에서 본인부담분을 제외하고 돌려받는 가장 넓은 범위를 보장하는 보장입니다.
+전 보험사 갱신형인 점 인지해주시고 꼭 유지 부탁드립니다.`
+  },
+  {
     id: "test-1",
     title: "CI보장",
     content: `해당 보험은 건강 목적으로 가입하신 종합보험입니다.
@@ -83,12 +89,6 @@ CI보장은
     id: "material-4",
     title: "갱신형 + 실손 있을경우",
     content: `실손 특약을 제외한 갱신형 특약 조정 후`
-  },
-  {
-    id: "material-5",
-    title: "실손",
-    content: `실손은 고객님께서 지출하신 병원비에서 본인부담분을 제외하고 돌려받는 가장 넓은 범위를 보장하는 보장입니다.
-전 보험사 갱신형인 점 인지해주시고 꼭 유지 부탁드립니다.`
   },
   {
     id: "material-6",
@@ -247,14 +247,25 @@ try {
     )
   }));
 
-  // 최종정리 자료를 항상 맨 위로 이동
-  const finalItemIndex = data.findIndex(isFinalSummary);
+  // 최종정리와 실손을 항상 맨 위에 지정된 순서로 배치
+  const priorityTitles = [
+    "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)",
+    "실손"
+  ];
 
-  if (finalItemIndex !== -1) {
-    const finalItem = data.splice(finalItemIndex, 1)[0];
-    finalItem.id = "final-summary";
-    data.unshift(finalItem);
-  }
+  priorityTitles.reverse().forEach(title => {
+    const index = data.findIndex(item => item.title === title);
+
+    if (index !== -1) {
+      const item = data.splice(index, 1)[0];
+
+      if (title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)") {
+        item.id = "final-summary";
+      }
+
+      data.unshift(item);
+    }
+  });
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 
