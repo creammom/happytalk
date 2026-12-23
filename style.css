@@ -95,16 +95,12 @@ h2 {
   width: 100%;
   height: 165px;
   flex-shrink: 0;
-
-  /* 내용이 넘치면 세로 스크롤 */
   overflow-y: auto;
   overflow-x: hidden;
-
   background: #fff9e8;
   border: 1px solid #f1e3b7;
   border-radius: 12px;
   padding: 9px 14px;
-
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -115,8 +111,6 @@ h2 {
   flex-direction: column;
   gap: 8px;
   text-align: left;
-
-  /* 내용이 넘쳐도 축소되지 않도록 설정 */
   flex-shrink: 0;
   margin: auto 0;
   width: 100%;
@@ -180,6 +174,11 @@ h2 {
   background: #e9edff;
   border-color: #647cf4;
   color: #4058d8;
+}
+
+/* 반응형 제목 상세 내용 */
+.mobile-title-detail {
+  display: none;
 }
 
 /* 입력창 */
@@ -344,5 +343,30 @@ mark {
     overflow-y: auto;
     overflow-x: hidden;
     padding: 9px 14px;
+  }
+
+  /* 제목 클릭 시 펼쳐지는 내용 */
+  .mobile-title-detail {
+    display: block;
+    position: relative;
+    padding: 18px 0 12px;
+    border-bottom: 1px solid #e9ebf1;
+  }
+
+  .mobile-title-detail .data-content {
+    padding-right: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-title-detail .copy-button {
+    top: 10px;
+    right: 0;
+  }
+
+  .mobile-title-detail .data-content {
+    padding-top: 25px;
   }
 }
