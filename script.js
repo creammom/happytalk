@@ -15,6 +15,42 @@ const titleList = document.querySelector("#titleList");
 // 전체 자료
 const sampleData = [
   {
+    id: "final-summary",
+    title: "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)",
+    content: `☑️ 상담 내용 정리 ☑️
+
+🟦 [유지] 추천
+
+- A 보험
+
+🟩 [조정 후 유지] 추천 메모 남기기
+
+- C 보험
+
+🟥 [해지] 추천
+
+- E 보험
+
+
+☑️ 보완이 필요한 보장 ☑️
+
+🔽 실손보험(갱신형)
+
+🔽 종합보험 (청년보험)
+
+1. 진단비 (암 5천 + 뇌혈관질환 2천 + 허혈성 심장질환 2천 + 확대심장 1천)
+
+2. 수술비 (질병/상해 + 1~5종 + 뇌, 심장 수술비)
+
+3. 3대 주요치료비 (암 / 2대(순환계) 주요치료비)
+
+4. 일상생활 배상책임
+
+🔽 운전자, 치아, 간병보험
+
+※ 기존 보험의 해지(및 조정)는 보완 이후 진행하시길 권장해 드립니다.`
+  },
+  {
     id: "test-1",
     title: "CI보장",
     content: `해당 보험은 건강 목적으로 가입하신 종합보험입니다.
@@ -141,8 +177,8 @@ CI보장은
   {
     id: "material-17",
     title: "심장 코드 / 뇌혈관 코드",
-    content: `확대심장 I47~50 / 허혈성 I20~25 / 급성심근경색 I21, 22, 23 / 협심증 I20
-뇌혈관 I60~69 / 뇌졸중 I60~63,65~66 / 뇌출혈 I60~62 / 뇌경색 I63`
+    content: `확대심장 I47~50 | 허혈성 I20~25 | 급성심근경색 I21, 22, 23 | 협심증 I20
+뇌혈관 I60~69 | 뇌졸중 I60~63,65~66 | 뇌출혈 I60~62 | 뇌경색 I63`
   }
 ];
 
@@ -180,7 +216,7 @@ try {
     if (existingItem) {
       existingItem.content = newItem.content;
     } else {
-      data.push(newItem);
+      data.push({ ...newItem });
     }
   });
 
@@ -189,6 +225,20 @@ try {
     ...item,
     content: cleanContent(item.content || "")
   }));
+
+  // 최종정리 자료를 항상 맨 위로 이동
+  const finalItemIndex = data.findIndex(
+    item =>
+      item.id === "final-summary" ||
+      item.title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)"
+  );
+
+  if (finalItemIndex !== -1) {
+    const finalItem = data.splice(finalItemIndex, 1)[0];
+
+    finalItem.id = "final-summary";
+    data.unshift(finalItem);
+  }
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 
