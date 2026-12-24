@@ -276,7 +276,7 @@ try {
     if (index !== -1) {
       const item = data.splice(index, 1)[0];
 
-      if (title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)")) {
+      if (title === "최종정리하겠습니다 ( 청년 / 실손 / 운전자 확인!!)") {
         item.id = "final-summary";
       }
 
@@ -396,7 +396,6 @@ function resetForm() {
 // 자료 등록 및 수정
 saveButton.addEventListener("click", () => {
   const title = titleInput.value.trim();
-
   const content = cleanContent(contentInput.value);
 
   if (!title || !content) {
